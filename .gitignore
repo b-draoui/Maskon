@@ -4,3 +4,4 @@ maskon
 compile_commands.json
 *.pcap
 !tests/pcaps/*.pcap
+.vscode/
