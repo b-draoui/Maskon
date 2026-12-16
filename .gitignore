@@ -1,0 +1,6 @@
+build/
+maskon
+*.o
+compile_commands.json
+*.pcap
+!tests/pcaps/*.pcap
