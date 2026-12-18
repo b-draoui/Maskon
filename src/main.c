@@ -28,21 +28,29 @@ static void on_signal(int sig) {
 static int on_packet(struct nfq_q_handle *qh, struct nfgenmsg *nfmsg,
                      struct nfq_data *nfa, void *data)
 {
-    (void)qh;
     (void)nfmsg;
-    (void)nfa;
     (void)data;
-    return 0;
+
+    struct nfqnl_msg_packet_hdr *packet_header = nfq_get_msg_packet_hdr(nfa);
+
+    if (packet_header == NULL){
+        return -1;
+    }
+
+    uint32_t id = ntohl(packet_header->packet_id);
+
+    return nfq_set_verdict(qh, id, NF_ACCEPT, 0, NULL);
 
 }
 
 
 int main(void)
 {
-    /* Opens the connection between Maskon and the kernel, and keeps its address in handle so it can be used it in the next calls. */
-    /* "handle" is a pointer that stores the memory address of a struct of type struct nfq_handle which nfq_open() just created. */
+    /*nfq_open() opens a connection to the kernel. To keep track of it, it creates a struct of type struct nfq_handle in memory and 
+    fills its fields with the connection's details (the netlink socket, the list of queues). It returns the address of that struct, 
+    which we store in the pointer handle. We then pass handle to the other nfq_ functions so they all work on the same connection.*/
 
-    struct nfq_handle *handle = nfq_open(); /*Remembers the connexion to Netfilter*/
+    struct nfq_handle *handle = nfq_open();
 
     if (handle == NULL)
     {
@@ -61,9 +69,11 @@ int main(void)
     }
 
     /* The nfq_set_mode func sends a configuration message to the kernel, through the netlink connexion, 
-       saying how much of each packet it wants for queue 0. The if condition is handling that answer*/
+       saying how much of each packet it wants for queue 0. The if condition is handling that answer
 
-    /* NFQNL_COPY_PACKET:  The packet's actual bytes */
+       NFQNL_COPY_PACKET:  The packet's actual bytes 
+
+    */
 
     if (nfq_set_mode(q_handle, NFQNL_COPY_PACKET, 0xffff) < 0)
     {
@@ -74,6 +84,28 @@ int main(void)
     }
 
     printf("Maskon is listening...\n");
+
+    int fd = nfq_fd(handle);
+    char buf[65536];
+
+    while (1) {
+
+        ssize_t received_bytes = recv(fd, buf, sizeof(buf), 0);
+
+        if (received_bytes >= 0) {
+            int result = nfq_handle_packet(handle, buf, (int)received_bytes);
+            if (result < 0) {
+                fprintf(stderr, "warning: couldn't handle a message\n");
+            }
+        } else {
+            fprintf(stderr, "Error receiving packet: %s\n", strerror(errno));
+            break;
+        }
+    }
+
+
+
+
     nfq_destroy_queue(q_handle);
     nfq_close(handle);
     return 0;
