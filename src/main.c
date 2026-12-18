@@ -96,7 +96,7 @@ int main(void)
             int result = nfq_handle_packet(handle, buf, (int)received_bytes);
             if (result < 0) {
                 fprintf(stderr, "warning: couldn't handle a message\n");
-        }
+            }
         } else {
             fprintf(stderr, "Error receiving packet: %s\n", strerror(errno));
             break;
