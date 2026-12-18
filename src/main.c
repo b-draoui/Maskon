@@ -54,7 +54,7 @@ int main(void)
 
     if (handle == NULL)
     {
-        fprintf(stderr, "Can't establish the connexion\n");
+        fprintf(stderr, "Can't establish the connection\n");
         return 1;
     }
     
@@ -68,7 +68,7 @@ int main(void)
 
     }
 
-    /* The nfq_set_mode func sends a configuration message to the kernel, through the netlink connexion, 
+    /* The nfq_set_mode func sends a configuration message to the kernel, through the netlink connection, 
        saying how much of each packet it wants for queue 0. The if condition is handling that answer
 
        NFQNL_COPY_PACKET:  The packet's actual bytes 
@@ -96,7 +96,7 @@ int main(void)
             int result = nfq_handle_packet(handle, buf, (int)received_bytes);
             if (result < 0) {
                 fprintf(stderr, "warning: couldn't handle a message\n");
-            }
+        }
         } else {
             fprintf(stderr, "Error receiving packet: %s\n", strerror(errno));
             break;
