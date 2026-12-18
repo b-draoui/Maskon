@@ -4,7 +4,7 @@ SRC     := $(wildcard src/*.c)
 OBJ     := $(SRC:src/%.c=build/%.o)
 
 CFLAGS  := -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wpedantic -Werror \
-           -Wshadow -Wconversion -Wformat=2 -O2 -g
+           -Wshadow -Wconversion -Wformat=2 -O2 -g -MMD -MP
 LDLIBS  := $(shell pkg-config --libs libnetfilter_queue libmnl) -lpcap
 
 .PHONY: all debug clean run-pcap
@@ -27,3 +27,5 @@ debug: clean $(TARGET)
 
 clean:
 	rm -rf build $(TARGET)
+
+-include $(OBJ:.o=.d)
